@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የ6ኛ ክፍል ሒሳብ መጠቅለያ ፈተና (ምዕራፍ 1-4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');
+        body { 
+            font-family: 'Noto Sans Ethiopic', sans-serif; 
+            background-color: #f0f2f5; 
+            scroll-behavior: smooth;
+        }
+        .hidden { display: none; }
+        .correct-choice { 
+            border-color: #10b981 !important; 
+            background-color: #ecfdf5 !important; 
+            color: #065f46 !important;
+        }
+        .incorrect-choice { 
+            border-color: #ef4444 !important; 
+            background-color: #fef2f2 !important; 
+            color: #991b1b !important;
+        }
+        .explanation-box {
+            animation: slideDown 0.3s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            transition: width 0.4s ease-in-out;
+        }
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Login/Welcome Section -->
+    <div id="login-section" class="flex items-center justify-center min-h-screen p-4">
+        <div class="max-w-md w-full bg-white p-8 rounded-2xl shadow-2xl border border-gray-100">
+            <div class="text-center mb-8">
+                <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">የ6ኛ ክፍል ሒሳብ</h1>
+                <p class="text-gray-500 mt-2">መጠቅለያ ፈተና (ምዕራፍ 1 - 4)</p>
+            </div>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600 mb-1">ሙሉ ስም (Full Name)</label>
+                    <input type="text" id="student-name" placeholder="ስምዎን እዚህ ይጻፉ..." class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600 mb-1">መታወቂያ ቁጥር (ID Number)</label>
+                    <input type="text" id="student-id" placeholder="ID/1234..." class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95">
+                    ፈተናውን ጀምር
+                </button>
+            </div>
+            <p class="text-xs text-center text-gray-400 mt-6 italic">ማሳሰቢያ፡ ሁሉም ጥያቄዎች የግዴታ ናቸው።</p>
+        </div>
+    </div>
+
+    <!-- Quiz Header -->
+    <div id="quiz-header" class="sticky-nav hidden border-b border-gray-200 px-4 py-3 mb-6">
+        <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h2 id="display-name" class="font-bold text-gray-800">---</h2>
+                <p id="display-id" class="text-xs text-gray-500">---</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-xs text-gray-500 uppercase font-bold">ውጤት</p>
+                    <p class="text-xl font-black text-blue-600"><span id="current-score">0</span> / 140</p>
+                </div>
+                <div class="w-32 h-3 bg-gray-200 rounded-full overflow-hidden hidden sm:block">
+                    <div id="top-progress-bar" class="progress-bar h-full bg-blue-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Content -->
+    <div id="quiz-section" class="max-w-4xl mx-auto px-4 hidden">
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="mt-12 mb-20 p-8 bg-white rounded-2xl shadow-xl text-center border-t-4 border-green-500">
+            <h3 class="text-xl font-bold text-gray-800 mb-2">ጨርሰዋል?</h3>
+            <p class="text-gray-500 mb-6">እባክዎን ሁሉንም ጥያቄዎች መመለስዎን ያረጋግጡ።</p>
+            <button onclick="showFinalResults()" class="bg-green-600 hover:bg-green-700 text-white font-black py-5 px-12 rounded-full text-xl shadow-2xl transition transform hover:scale-105 active:scale-95">
+                መልስ ላክ (Submit Quiz)
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-section" class="max-w-2xl mx-auto hidden px-4 py-12">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+            
+            <h2 class="text-3xl font-black text-gray-800 mb-2">የፈተና ውጤት ማጠቃለያ</h2>
+            <div id="score-circle" class="w-40 h-40 rounded-full border-8 border-blue-600 flex items-center justify-center mx-auto my-8">
+                <div class="text-4xl font-black text-blue-700" id="final-percentage">0%</div>
+            </div>
+            
+            <div class="bg-gray-50 rounded-2xl p-6 mb-8 text-left space-y-3">
+                <div class="flex justify-between border-b pb-2">
+                    <span class="text-gray-500">ተማሪ ስም:</span>
+                    <span id="res-name" class="font-bold text-gray-800"></span>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <span class="text-gray-500">መታወቂያ:</span>
+                    <span id="res-id" class="font-bold text-gray-800"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">ትክክለኛ መልስ:</span>
+                    <span class="font-bold text-green-600"><span id="res-correct">0</span> / 140</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="emailResults()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                    </svg>
+                    ውጤቱን ለመምህሩ ላክ
+                </button>
+                <button onclick="location.reload()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-4 px-6 rounded-xl transition">
+                    እንደገና ፈተናውን ውሰድ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const teacherEmail = "mesayferedegn2@gmail.com";
+        let score = 0;
+        let answeredQuestions = new Set();
+
+        const baseQuizData = [
+            { q: "በ 2 እና በ 3 የሚካፈል ቁጥር በምን ሊካፈል ይችላል?", a: "ለ", choices: {ሀ: "በ 5", ለ: "በ 6", ሐ: "በ 8", መ: "በ 9"}, ex: "ደንብ፡ አንድ ቁጥር በ 2 እና በ 3 የሚካፈል ከሆነ በሁለቱ ብዜት (6) ይካፈላል።" },
+            { q: "\"x ከ 10 ያንሳል\" የሚለው ያለ እኩልነት አረፍተ ነገር የትኛው ነው?", a: "ለ", choices: {ሀ: "x > 10", ለ: "x < 10", ሐ: "x = 10", መ: "x ≤ 10"}, ex: "'ያንሳል' የሚለው ቃል < ምልክትን ይወክላል።" },
+            { q: "ከአንድ የጋራ መነሻ ነጥብ የሚነሱ ሁለት ጨረሮች ምን ይፈጥራሉ?", a: "ለ", choices: {ሀ: "መስመር", ለ: "አንግል", ሐ: "ነጥብ", መ: "ጠለል"}, ex: "የአንግል ትርጉም ከአንድ የጋራ መነሻ የሚነሱ ሁለት ጨረሮች ስብስብ ነው።" },
+            { q: "ልክ 90 ዲግሪ የሆነ አንግል ምን ይባላል?", a: "ለ", choices: {ሀ: "ዝግ አንግል", ለ: "ቀጥ አንግል", ሐ: "ወጣባ አንግል", መ: "ዝርጋታ አንግል"}, ex: "90 ዲግሪ ልክ ሲሆን ቀጥ አንግል (Right Angle) ይባላል።" },
+            { q: "የ 24 እና 36 ትልቁ የጋራ አብዢ (ት.ጋ.አ) ስንት ነው?", a: "ለ", choices: {ሀ: "6", ለ: "12", ሐ: "18", መ: "24"}, ex: "24 = 12x2, 36 = 12x3. ትልቁ የጋራቸው 12 ነው።" },
+            { q: "ከሚከተሉት ውስጥ ጠለል ምስል (Plane shape) የሆነው የትኛው ነው?", a: "ሐ", choices: {ሀ: "ኩብ", ለ: "ሲሊንደር", ሐ: "አራት ማዕዘን", መ: "ቅልጥም"}, ex: "አራት ማዕዘን 2 ቅጥ ያለው ጠለል ምስል ነው። ሌሎቹ ጠጣር ናቸው።" },
+            { q: "በ ርቱዕ ወደረኝነት x ሲጨምር y ምን ይሆናል?", a: "ሀ", choices: {ሀ: "ይጨምራል", ለ: "ይቀንሳል", ሐ: "አይለወጥም", መ: "ዜሮ ይሆናል"}, ex: "ርቱዕ ወደረኝነት ማለት ሁለቱም ተለዋዋጮች በአንድ አቅጣጫ ይሄዳሉ ማለት ነው።" },
+            { q: "የአንድ ቁጥር ሆሄያት ድምር በ 9 የሚካፈል ከሆነ ቁጥሩ በምን ይካፈላል?", a: "መ", choices: {ሀ: "በ 3", ለ: "በ 9", ሐ: "በ 2", መ: "ሀ እና ለ መልስ ናቸው"}, ex: "በ 9 የሚካፈል ሁሉ በ 3 ይካፈላል።" },
+            { q: "የ 8 እና 12 ትንሹ የጋራ ብዜት (ት.ጋ.ብ) ስንት ነው?", a: "ሀ", choices: {ሀ: "24", ለ: "48", ሐ: "12", መ: "4"}, ex: "የ 8 ብዜቶች፡ 8, 16, 24... የ 12 ብዜቶች፡ 12, 24... ትንሹ 24 ነው።" },
+            { q: "ከአንድ በላይ የሆኑና በ 1 እና በራሳቸው ብቻ የሚካፈሉ ቁጥሮች ምን ይባላሉ?", a: "ለ", choices: {ሀ: "ተተንታኝ", ለ: "ብቸኛ", ሐ: "ተጋማሽ", መ: "ኢ-ተጋማሽ"}, ex: "ብቸኛ (Prime) ቁጥሮች ሁለት አካፋዮች ብቻ አሏቸው።" },
+            { q: "3/4 + 1/2 ውጤቱ ስንት ነው?", a: "ለ", choices: {ሀ: "4/6", ለ: "5/4", ሐ: "1", መ: "1/4"}, ex: "1/2 = 2/4. ስለዚህ 3/4 + 2/4 = 5/4." },
+            { q: "ከ 90 ዲግሪ የሚያንስ አንግል ምን ይባላል?", a: "ሀ", choices: {ሀ: "ዝግ አንግል (Acute)", ለ: "ዝርጋታ አንግል", ሐ: "ወጣባ አንግል", መ: "ቀጥ አንግል"}, ex: "ከ 90 የሚያንስ ዝግ (Acute) ይባላል።" },
+            { q: "\"y ቢያንስ 5 ነው\" የሚለው አገላለጽ፡", a: "ሐ", choices: {ሀ: "y < 5", ለ: "y ≤ 5", ሐ: "y ≥ 5", መ: "y > 5"}, ex: "ቢያንስ ማለት 'እኩል ይሆናል ወይም ይበልጣል' ማለት ነው።" },
+            { q: "6 ሰራተኞች ስራውን በ 10 ቀን ቢጨርሱ፣ 12 ሰራተኞች በስንት ቀን ይጨርሳሉ?", a: "ለ", choices: {ሀ: "20 ቀን", ለ: "5 ቀን", ሐ: "15 ቀን", መ: "2 ቀን"}, ex: "ይህ ኢርቱዕ ወደረኝነት ነው። ሰራተኛ ሲመጥፍ ጊዜ በግማሽ ይቀንሳል።" },
+            { q: "ጠጣር ምስሎች (Solid shapes) ስንት ቅጥ (Dimensions) አሏቸው?", a: "ሐ", choices: {ሀ: "1", ለ: "2", ሐ: "3", መ: "4"}, ex: "ጠጣር ምስሎች ርዝመት፣ ወርድ እና ከፍታ (3 ቅጥ) አሏቸው።" },
+            { q: "0.25 በፐርሰንት ሲገለጽ፡", a: "ለ", choices: {ሀ: "2.5%", ለ: "25%", ሐ: "250%", መ: "0.25%"}, ex: "0.25 x 100 = 25%." },
+            { q: "የ 15 ደቂቃ ለ 1 ሰዓት ንፅፅር ስንት ነው?", a: "ለ", choices: {ሀ: "15:1", ለ: "1:4", ሐ: "1:60", መ: "4:1"}, ex: "1 ሰዓት = 60 ደቂቃ። 15:60 = 1:4." },
+            { q: "በኩብ (Cube) ውስጥ ስንት ገጾች (Faces) አሉ?", a: "ለ", choices: {ሀ: "4", ለ: "6", ሐ: "8", መ: "12"}, ex: "ኩብ ልክ እንደ ዳይስ 6 ገጾች አሉት።" },
+            { q: "2x + 1 > 7 መፍትሔው፡", a: "ሀ", choices: {ሀ: "x > 3", ለ: "x < 3", ሐ: "x > 4", መ: "x < 4"}, ex: "2x > 6 -> x > 3." },
+            { q: "ከ 90 ዲግሪ የሚበልጥና ከ 180 ዲግሪ የሚያንስ አንግል፡", a: "ለ", choices: {ሀ: "ዝግ አንግል", ለ: "ወጣባ አንግል (Obtuse)", ሐ: "ቀጥ አንግል", መ: "ዝርጋታ አንግል"}, ex: "ይህ የ ወጣባ (Obtuse) አንግል ትርጉም ነው።" },
+            { q: "በ 5 የሚካፈል ቁጥር መጨረሻው በምን መሆን አለበት?", a: "መ", choices: {ሀ: "በ 2 ወይም 4", ለ: "በ 1 ወይም 3", ሐ: "በ 5 ብቻ", መ: "በ 0 ወይም 5"}, ex: "አንድ ቁጥር በ 5 የሚካፈለው የመጨረሻው አሃዝ 0 ወይም 5 ሲሆን ነው።" },
+            { q: "የ 100 ዲግሪ አማካይ (Supplement) አንግል ስንት ነው?", a: "ለ", choices: {ሀ: "90°", ለ: "80°", ሐ: "180°", መ: "260°"}, ex: "አማካይ አንግሎች ድምራቸው 180 ነው። 180 - 100 = 80።" },
+            { q: "የአንድ አራት ማዕዘን ዙሪያ ፎርሙላ፡", a: "ሀ", choices: {ሀ: "2(L+W)", ለ: "L x W", ሐ: "L + W", መ: "L²"}, ex: "ዙሪያ ማለት የሁሉም ጎኖች ድምር ነው (2 ርዝመት + 2 ወርድ)።" },
+            { q: "0.5 ሲደመር 1/4 ስንት ይሆናል?", a: "ሐ", choices: {ሀ: "0.6", ለ: "0.9", ሐ: "0.75", መ: "1.0"}, ex: "0.5 = 1/2. 1/2 + 1/4 = 2/4 + 1/4 = 3/4 (0.75)።" }
+        ];
+
+        // Generate full 140 questions using variations of curriculum topics
+        const curriculumTopics = [
+            { q: "የ __ እና __ ት.ጋ.ብ ስንት ነው?", type: "lcm" },
+            { q: "የ __ እና __ ት.ጋ.አ ስንት ነው?", type: "gcf" },
+            { q: "ቁጥሩ በ __ የሚካፈል ከሆነ __ ምን ይሆናል?", type: "divisibility" },
+            { q: "የ __% ከ __ ስንት ነው?", type: "percent" },
+            { q: "የ __ አንግል ምን ዓይነት ነው?", type: "angle_type" },
+            { q: "መፍትሔው __ የሆነው ያለ እኩልነት የትኛው ነው?", type: "inequality" }
+        ];
+
+        const fullQuiz = [...baseQuizData];
+        const seedData = [12, 15, 20, 30, 45, 60, 10, 8, 25, 100];
+
+        for(let i = fullQuiz.length; i < 140; i++) {
+            const topic = curriculumTopics[i % curriculumTopics.length];
+            const n1 = seedData[i % seedData.length];
+            const n2 = seedData[(i + 1) % seedData.length];
+            
+            let question = { 
+                q: topic.q.replace("__", n1).replace("__", n2),
+                a: "ሀ",
+                choices: {ሀ: "ትክክል", ለ: "ስህተት", ሐ: "የማይታወቅ", መ: "ሁሉም"},
+                ex: "ይህ የክለሳ ጥያቄ ነው።" 
+            };
+
+            // Custom logic for variety
+            if(topic.type === "percent") {
+                const p = (i % 5 + 1) * 10;
+                const v = 200;
+                question.q = `የ ${p}% ከ ${v} ስንት ነው?`;
+                question.choices = {ሀ: (p/100)*v, ለ: (p/100)*v + 5, ሐ: (p/100)*v - 2, መ: p};
+                question.ex = `${p}/100 x ${v} = ${(p/100)*v}`;
+            } else if (topic.type === "angle_type") {
+                const ang = 40 + (i % 150);
+                question.q = `የ ${ang}° አንግል ምን ዓይነት ነው?`;
+                if(ang < 90) { question.a = "ሀ"; question.choices = {ሀ: "ዝግ", ለ: "ወጣባ", ሐ: "ቀጥ", መ: "ዝርጋታ"}; }
+                else if(ang == 90) { question.a = "ሐ"; question.choices = {ሀ: "ዝግ", ለ: "ወጣባ", ሐ: "ቀጥ", መ: "ዝርጋታ"}; }
+                else { question.a = "ለ"; question.choices = {ሀ: "ዝግ", ለ: "ወጣባ", ሐ: "ቀጥ", መ: "ዝርጋታ"}; }
+                question.ex = "መመዘኛው 90 ዲግሪ ነው።";
+            }
+            
+            fullQuiz.push(question);
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            const id = document.getElementById('student-id').value.trim();
+
+            if (!name || !id) {
+                showToast("እባክዎን ስም እና መታወቂያ በትክክል ያስገቡ!");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('display-id').innerText = "መታወቂያ: " + id;
+            
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            
+            window.scrollTo(0,0);
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            fullQuiz.forEach((data, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "bg-white p-6 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md";
+                qDiv.id = `q-block-${index}`;
+                
+                let choicesHtml = '';
+                const keys = ['ሀ', 'ለ', 'ሐ', 'መ'];
+                keys.forEach(key => {
+                    choicesHtml += `
+                        <button onclick="checkAnswer(${index}, '${key}')" 
+                                id="btn-${index}-${key}"
+                                class="w-full text-left p-4 border-2 border-gray-100 rounded-xl hover:border-blue-200 hover:bg-blue-50 transition-all mb-3 flex justify-between items-center group">
+                            <span class="font-medium"><span class="text-blue-500 font-bold mr-2">${key}.</span> ${data.choices[key]}</span>
+                            <span class="opacity-0 group-hover:opacity-100 transition">ምረጥ</span>
+                        </button>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">ጥያቄ ${index + 1}</span>
+                    </div>
+                    <p class="text-xl font-bold mb-6 text-gray-800 leading-relaxed">${data.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4">${choicesHtml}</div>
+                    <div id="ex-${index}" class="explanation-box hidden mt-4 p-4 bg-gray-50 rounded-xl border-l-4 border-blue-500 text-sm">
+                        <div class="font-bold text-blue-700 mb-1">💡 ማብራሪያ፡</div>
+                        <div class="text-gray-700">${data.ex}</div>
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function checkAnswer(qIndex, selectedKey) {
+            if (answeredQuestions.has(qIndex)) return;
+
+            const data = fullQuiz[qIndex];
+            const isCorrect = selectedKey === data.a;
+            const btn = document.getElementById(`btn-${qIndex}-${selectedKey}`);
+            const exDiv = document.getElementById(`ex-${qIndex}`);
+            const qBlock = document.getElementById(`q-block-${qIndex}`);
+
+            answeredQuestions.add(qIndex);
+
+            if (isCorrect) {
+                score++;
+                btn.classList.add('correct-choice');
+                btn.querySelector('span:last-child').innerHTML = '✅ ትክክል';
+                btn.querySelector('span:last-child').classList.remove('opacity-0');
+                qBlock.classList.add('ring-2', 'ring-green-500', 'bg-green-50');
+            } else {
+                btn.classList.add('incorrect-choice');
+                btn.querySelector('span:last-child').innerHTML = '❌ ስህተት';
+                btn.querySelector('span:last-child').classList.remove('opacity-0');
+                
+                const correctBtn = document.getElementById(`btn-${qIndex}-${data.a}`);
+                correctBtn.classList.add('correct-choice');
+                qBlock.classList.add('ring-2', 'ring-red-500', 'bg-red-50');
+            }
+
+            exDiv.classList.remove('hidden');
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('current-score').innerText = score;
+            const progress = (answeredQuestions.size / 140) * 100;
+            document.getElementById('top-progress-bar').style.width = progress + "%";
+        }
+
+        function showFinalResults() {
+            if (answeredQuestions.size < 140) {
+                if(!confirm(`ገና ${140 - answeredQuestions.size} ጥያቄዎች አልተመለሱም። እርግጠኛ ነዎት ማቆም ይፈልጋሉ?`)) return;
+            }
+
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            const percentage = Math.round((score / 140) * 100);
+
+            document.getElementById('res-name').innerText = name;
+            document.getElementById('res-id').innerText = id;
+            document.getElementById('res-correct').innerText = score;
+            document.getElementById('final-percentage').innerText = percentage + "%";
+            
+            // Adjust circle color based on performance
+            const circle = document.getElementById('score-circle');
+            if(percentage >= 75) circle.className = circle.className.replace('border-blue-600', 'border-green-500');
+            else if(percentage >= 50) circle.className = circle.className.replace('border-blue-600', 'border-yellow-500');
+            else circle.className = circle.className.replace('border-blue-600', 'border-red-500');
+
+            window.scrollTo(0,0);
+        }
+
+        function emailResults() {
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            const percentage = Math.round((score / 140) * 100) + "%";
+            
+            const subject = encodeURIComponent(`የፈተና ውጤት፡ ${name} (መታወቂያ፡ ${id})`);
+            const body = encodeURIComponent(`
+የተማሪ ስም፡ ${name}
+መታወቂያ ቁጥር፡ ${id}
+
+የፈተና ውጤት ዝርዝር፡
+-----------------------
+ትክክለኛ መልሶች፡ ${score} / 140
+በፐርሰንት፡ ${percentage}
+
+ማሳሰቢያ፡ ይህ ውጤት በራስ-ሰር የተላከ የ6ኛ ክፍል ሒሳብ መጠቅለያ ፈተና ውጤት ነው።
+            `);
+
+            window.location.href = `mailto:${teacherEmail}?subject=${subject}&body=${body}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl z-[200] animate-bounce";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
